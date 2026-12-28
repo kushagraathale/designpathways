@@ -122,7 +122,7 @@ body.on-scene .main{padding:0}
 .stop.done span{background:var(--lilac-soft)}.stop.done svg{width:15px;height:15px;stroke-width:3}
 .stop.here span{width:34px;height:34px;background:var(--ink);color:#fff}
 .stop[aria-pressed="true"] span{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--violet)}
-.stop em{position:absolute;left:38px;top:26px;padding:6px 12px;border-radius:99px;background:var(--ink);color:#fff;font-size:13px;font-style:normal;font-weight:600;white-space:nowrap;pointer-events:none}
+.stop em{position:absolute;left:38px;top:-12px;padding:6px 12px;border-radius:99px;background:var(--ink);color:#fff;font-size:13px;font-style:normal;font-weight:600;white-space:nowrap;pointer-events:none}
 .stop.flip em{left:auto;right:38px}
 .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(214,221,203,.9) 0%,rgba(214,221,203,.58) 22%,rgba(214,221,203,0) 38%),linear-gradient(180deg,rgba(214,221,203,.78),rgba(214,221,203,0) 16%)}
 .hhead{position:absolute;left:var(--pad);top:124px;width:336px}
@@ -522,6 +522,17 @@ body.has-player .main{padding-bottom:150px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.top,.lhead,.tabbar,.rail,.pager,.quiz,.lfoot,.toasts,.player,[data-listen]{display:none!important}.main{padding:0}.step[hidden]{display:block!important}html,body{background:#fff}}
 
+
+/* wide, short windows: the garden scrolls behind fixed panels, so no stop is cut off */
+@media (min-width:1180px){
+  .scene:not(.first){height:max(100vh,56vw);height:max(100dvh,56vw)}
+  .scene:not(.first) .next,.scene:not(.first) .prev,.scene:not(.first) .hhead{position:fixed}
+  body:has(.scene:not(.first)) .top{position:fixed;top:0;left:0;right:0}
+}
+@media (min-width:1180px) and (max-height:940px){
+  .prev{padding:14px 16px 14px 24px;gap:10px 24px}.prev .pt{flex-basis:260px}.prev .pt p:not(.k){display:none}.prev h2{margin:2px 0 0;font-size:20px}
+}
+@media (min-width:1180px) and (max-height:730px){.hhead{top:96px}.hhead h1{font-size:36px}.hhead p{margin:8px 0 12px;font-size:15px}}
 /* directives */
 .fig{margin:22px 0 26px}
 .fig .stage{border:1px solid var(--line);border-radius:14px;background:var(--sunk);padding:18px;overflow-x:auto}
@@ -1073,7 +1084,7 @@ function mountHome(root,p){const box=root.querySelector('#scene'),pv=box.querySe
   pick(WIDE.matches&&nx?Math.min(cur+(p.id===PROG.state.path?1:0),chs.length-1):cur,WIDE.matches?true:0);
   box.querySelectorAll('.stop').forEach(b=>b.onclick=()=>pick(+b.dataset.i,true));
   const sp=box.querySelector('#setpath');if(sp)sp.onclick=()=>{setPath(p.id);location.hash='';};
-  if(!WIDE.matches){const go=()=>{const b=box.querySelector('.stop[data-i="'+cur+'"]');if(b){const r=b.getBoundingClientRect();window.scrollTo(0,Math.max(0,r.top+scrollY-innerHeight*(innerWidth<760?.36:.5)));}};go();requestAnimationFrame(go);if(document.readyState!=='complete')addEventListener('load',()=>setTimeout(()=>{if(box.isConnected)go();},0),{once:true});}}
+  {const go=()=>{const b=box.querySelector('.stop[data-i="'+cur+'"]');if(b){const r=b.getBoundingClientRect();window.scrollTo(0,Math.max(0,r.top+scrollY-(WIDE.matches?innerHeight-260:innerHeight*(innerWidth<760?.36:.5))));}};go();requestAnimationFrame(go);if(document.readyState!=='complete')addEventListener('load',()=>setTimeout(()=>{if(box.isConnected)go();},0),{once:true});}}
 function setPath(id){const s=PROG.state;s.path=id;s.onboarded=true;PROG.save(true);toast(ni('map')+'<span>You’re on the '+esc(careerById(id).name)+' path</span>');GAME.check();}
 function pathsView(){const s=PROG.state;return '<div class="wrap"><div class="head"><div><h1 class="h1">Change path</h1><p class="sub">Each path puts the right chapters in order for a role and ends with a certificate. Lessons you’ve done count on every path.</p></div></div><div class="paths">'
   +CAREERS.map(p=>{const pp=pathProgress(p);return '<a class="pathc" href="#path-'+p.id+'">'+(p.id===s.path?'<span class="tag ink">Your path</span>':'')+'<img src="assets/scenes/'+p.id+'-t.webp" alt="" width="640" height="400" loading="lazy"><h2>'+esc(p.name)+'</h2><p>'+esc(p.desc)+'</p><small>'+pp.total+' chapters, '+(pp.topicsDone?pp.topicsDone+' of '+pp.topicsTot+' lessons done':pp.topicsTot+' lessons, '+fmtMins(pathMins(p)))+'</small></a>';}).join('')+'</div></div>';}
